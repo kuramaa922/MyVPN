@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Архитектура коммерческого VPN-сервиса</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Используем конкретную UMD сборку Chart.js для гарантии наличия глобального объекта Chart -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+
+    <!-- Chosen Palette: Indigo & Slate (Enterprise Feel). Light slate background, deep indigo for main branding, emerald for success/revenue indicators. -->
+    <!-- Application Structure Plan:
+         1. Hero: Shift focus to business & monetization.
+         2. Unit Economics (Chart.js): Visualizing potential profit margins to justify business viability.
+         3. Interactive Architecture Diagram: HTML/CSS flex layout showing the flow (App -> Billing/API -> VPN Nodes). Hovering reveals details.
+         4. Client App Strategy: Tabbed interface comparing Telegram Bots, White-label forks (Amnezia/Outline), and Custom SDK development.
+         5. Backend Selection: Grid of popular commercial management panels (Marzban, 3X-UI).
+         6. Infrastructure Scaling: Adapted from previous version for B2C context.
+         Rationale: B2B/B2C tech guides need to separate frontend (client app), backend (billing/API), and infrastructure (nodes). This logical flow mirrors a system architecture document. -->
+    <!-- Visualization & Content Choices:
+         - Goal: Business Viability -> Bar Chart (Revenue vs Costs) -> Shows high margins of VPN business -> Chart.js.
+         - Goal: System Architecture -> Interactive CSS Grid Diagram -> Explains data flow without complex tech jargon -> HTML/Tailwind.
+         - Goal: Client App Options -> Tabbed Interface -> Compares dev costs and user experience -> HTML/JS.
+         - CONFIRMING: NO SVG used. NO Mermaid JS used. Visuals rely on Canvas and HTML/CSS styling. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        indigo: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            900: '#312e81',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+        }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        .tab-content { display: none; animation: fadeIn 0.3s ease-in-out; }
+        .tab-content.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Architecture interactive blocks */
+        .arch-block { transition: all 0.3s ease; }
+        .arch-block:hover { transform: translateY(-5px); box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1); border-color: #6366f1; }
+
+        /* Pulse animation for connections */
+        @keyframes pulse-line { 0% { opacity: 0.3; } 50% { opacity: 1; } 100% { opacity: 0.3; } }
+        .connecting-line { animation: pulse-line 2s infinite; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased leading-relaxed tracking-wide">
+
+<!-- Navigation -->
+<nav class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between h-16 items-center">
+            <div class="flex-shrink-0 font-bold text-xl text-indigo-600 flex items-center gap-2">
+                <span class="text-2xl">💼</span> VPN Startup Pro
+            </div>
+            <div class="hidden md:flex space-x-8 text-sm font-medium text-slate-600">
+                <a href="#economics" class="hover:text-indigo-600 transition-colors">Экономика</a>
+                <a href="#architecture" class="hover:text-indigo-600 transition-colors">Архитектура</a>
+                <a href="#client-apps" class="hover:text-indigo-600 transition-colors">Клиентские приложения</a>
+                <a href="#backend" class="hover:text-indigo-600 transition-colors">Биллинг (Backend)</a>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- Hero Section -->
+<header class="max-w-5xl mx-auto px-4 py-16 text-center">
+    <h1 class="text-4xl md:text-5xl font-extrabold text-slate-900 mb-6 tracking-tight">
+        Запуск коммерческого <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-500 to-purple-600">VPN-бизнеса</span>
+    </h1>
+    <p class="text-lg text-slate-600 mb-8 max-w-3xl mx-auto">
+        Переход от личного скрипта к SaaS-платформе требует принципиально иной архитектуры. Вам нужны: автоматическая выдача доступов, прием платежей по подписке (Stripe, Crypto, Локальные шлюзы), удобное клиентское приложение и балансировка нагрузки.
+    </p>
+</header>
+
+<main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-24 space-y-24">
+
+    <!-- Unit Economics Section -->
+    <section id="economics" class="scroll-mt-20">
+        <div class="mb-8 border-l-4 border-indigo-500 pl-4">
+            <h2 class="text-3xl font-bold text-slate-900">Юнит-экономика: Почему это выгодно?</h2>
+            <p class="text-slate-600 mt-2">Модель VPN-провайдера строится на **оверселлинге** (overselling). Один сервер за $20/мес с каналом 1 Гбит/с может легко обслуживать 100-300 клиентов одновременно, так как люди не качают файлы 24/7. Основная статья расходов — маркетинг, а не сервера.</p>
+        </div>
+
+        <div class="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-slate-200">
+            <h3 class="text-xl font-semibold mb-2 text-center">Потенциальная выручка vs Затраты на сервера</h3>
+            <p class="text-sm text-slate-500 text-center mb-6">Пример расчета при стоимости подписки $5/мес и затратах на сервер ~$0.15 на пользователя.</p>
+            <div class="chart-container">
+                <canvas id="economicsChart"></canvas>
+            </div>
+        </div>
+    </section>
+
+    <!-- Architecture Diagram -->
+    <section id="architecture" class="scroll-mt-20">
+        <div class="mb-8 border-l-4 border-indigo-500 pl-4">
+            <h2 class="text-3xl font-bold text-slate-900">Архитектура SaaS VPN</h2>
+            <p class="text-slate-600 mt-2">Коммерческий сервис состоит из трех независимых слоев. Взаимодействие между ними происходит строго по API. Наведите курсор на блоки, чтобы понять их роль.</p>
+        </div>
+
+        <div class="bg-slate-900 rounded-3xl p-8 shadow-xl text-white relative overflow-hidden">
+            <!-- Background decorative elements -->
+            <div class="absolute top-0 right-0 -mr-20 -mt-20 w-64 h-64 rounded-full bg-indigo-600/20 blur-3xl"></div>
+            <div class="absolute bottom-0 left-0 -ml-20 -mb-20 w-64 h-64 rounded-full bg-purple-600/20 blur-3xl"></div>
+
+            <div class="relative z-10 grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+                <!-- Layer 1: Frontend/Client -->
+                <div class="arch-block bg-slate-800 border border-slate-700 rounded-2xl p-6 relative">
+                    <div class="absolute -right-4 top-1/2 transform -translate-y-1/2 text-indigo-400 text-2xl hidden lg:block connecting-line">➔</div>
+                    <div class="absolute bottom-[-20px] left-1/2 transform -translate-x-1/2 text-indigo-400 text-2xl lg:hidden connecting-line">⬇</div>
+
+                    <div class="text-3xl mb-4 text-center">📱</div>
+                    <h3 class="text-xl font-bold text-center mb-2">1. Frontend (Витрина)</h3>
+                    <p class="text-slate-400 text-sm text-center mb-4">То, что видит пользователь.</p>
+                    <ul class="text-sm text-slate-300 space-y-2">
+                        <li class="flex items-center gap-2"><span class="text-indigo-400">▪</span> <b>Лендинг:</b> Сайт для покупки подписки.</li>
+                        <li class="flex items-center gap-2"><span class="text-indigo-400">▪</span> <b>Telegram Бот:</b> Альтернатива сайту для быстрых продаж.</li>
+                        <li class="flex items-center gap-2"><span class="text-indigo-400">▪</span> <b>Клиентские App:</b> iOS/Android/PC приложения (Ваш бренд).</li>
+                    </ul>
+                    <div class="mt-4 text-xs bg-slate-700 p-2 rounded text-indigo-200">
+                        <b>Функция:</b> Авторизация, оплата, кнопка "Подключиться", отображение остатка дней.
+                    </div>
+                </div>
+
+                <!-- Layer 2: API & Billing -->
+                <div class="arch-block bg-slate-800 border border-slate-700 rounded-2xl p-6 relative">
+                    <div class="absolute -right-4 top-1/2 transform -translate-y-1/2 text-indigo-400 text-2xl hidden lg:block connecting-line">➔</div>
+                    <div class="absolute bottom-[-20px] left-1/2 transform -translate-x-1/2 text-indigo-400 text-2xl lg:hidden connecting-line">⬇</div>
+
+                    <div class="text-3xl mb-4 text-center">🧠</div>
+                    <h3 class="text-xl font-bold text-center mb-2">2. Backend & Биллинг</h3>
+                    <p class="text-slate-400 text-sm text-center mb-4">Ядро вашего бизнеса (Скрыто от глаз).</p>
+                    <ul class="text-sm text-slate-300 space-y-2">
+                        <li class="flex items-center gap-2"><span class="text-emerald-400">▪</span> <b>База данных:</b> Юзеры, тарифы, срок действия подписок.</li>
+                        <li class="flex items-center gap-2"><span class="text-emerald-400">▪</span> <b>Платежный шлюз:</b> Проверка оплат от Stripe/CryptoPay.</li>
+                        <li class="flex items-center gap-2"><span class="text-emerald-400">▪</span> <b>API Панель:</b> (Marzban, X-UI). Управляет серверами из п.3.</li>
+                    </ul>
+                    <div class="mt-4 text-xs bg-slate-700 p-2 rounded text-emerald-200">
+                        <b>Логика:</b> Юзер оплатил -> Backend генерирует ключ по API -> Отправляет ключ в клиентское приложение.
+                    </div>
+                </div>
+
+                <!-- Layer 3: Nodes -->
+                <div class="arch-block bg-slate-800 border border-slate-700 rounded-2xl p-6">
+                    <div class="text-3xl mb-4 text-center">🌍</div>
+                    <h3 class="text-xl font-bold text-center mb-2">3. VPN Ноды (Сервера)</h3>
+                    <p class="text-slate-400 text-sm text-center mb-4">Рабочие лошадки.</p>
+                    <ul class="text-sm text-slate-300 space-y-2">
+                        <li class="flex items-center gap-2"><span class="text-purple-400">▪</span> Сервер Германия (Frankfurt)</li>
+                        <li class="flex items-center gap-2"><span class="text-purple-400">▪</span> Сервер США (New York)</li>
+                        <li class="flex items-center gap-2"><span class="text-purple-400">▪</span> Сервер Нидерланды (Amsterdam)</li>
+                    </ul>
+                    <div class="mt-4 text-xs bg-slate-700 p-2 rounded text-purple-200">
+                        <b>Функция:</b> Только маршрутизация трафика. На них установлены ядра V2Ray, Xray или WireGuard. Не хранят базы данных.
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Client App Strategy -->
+    <section id="client-apps" class="scroll-mt-20">
+        <div class="mb-8 border-l-4 border-indigo-500 pl-4">
+            <h2 class="text-3xl font-bold text-slate-900">Как создать свое клиентское приложение?</h2>
+            <p class="text-slate-600 mt-2">Создание кросс-платформенного приложения с нуля (управляющего сетевыми интерфейсами ОС) стоит от $20,000+. К счастью, есть более дешевые и умные пути для старта.</p>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="flex flex-col md:flex-row border-b border-slate-200 overflow-x-auto">
+                <button onclick="switchTab('app', 'bot')" class="app-tab flex-1 min-w-[200px] py-4 px-6 text-center font-semibold bg-indigo-50 text-indigo-700 border-b-2 border-indigo-600 transition-all whitespace-nowrap">Уровень 1: Telegram Бот</button>
+                <button onclick="switchTab('app', 'fork')" class="app-tab flex-1 min-w-[200px] py-4 px-6 text-center font-semibold text-slate-500 hover:bg-slate-50 transition-all whitespace-nowrap">Уровень 2: Форк (White-label)</button>
+                <button onclick="switchTab('app', 'custom')" class="app-tab flex-1 min-w-[200px] py-4 px-6 text-center font-semibold text-slate-500 hover:bg-slate-50 transition-all whitespace-nowrap">Уровень 3: Своя разработка</button>
+            </div>
+
+            <div class="p-6 md:p-8">
+                <!-- Telegram Bot -->
+                <div id="app-bot" class="app-content tab-content active">
+                    <div class="grid md:grid-cols-2 gap-8 items-center">
+                        <div>
+                            <h3 class="text-2xl font-bold mb-4">Самый дешевый старт: Продажи через Telegram</h3>
+                            <p class="text-slate-600 mb-4">Вам вообще не нужно программировать приложения. Вы создаете бота (например, на Python/Aiogram), который принимает оплату и выдает пользователю строку конфигурации (например, <code>vless://...</code>) или QR-код.</p>
+                            <p class="text-slate-600 mb-4">Пользователь скачивает общедоступное приложение из App Store/Google Play и просто вставляет туда ваш ключ.</p>
+                            <ul class="space-y-2 mb-6">
+                                <li class="flex items-center gap-2"><span class="text-emerald-500 font-bold">✓</span> <b>Стоимость разработки:</b> $300 - $1,000 (только за логику бота).</li>
+                                <li class="flex items-center gap-2"><span class="text-emerald-500 font-bold">✓</span> <b>Срок:</b> 1-2 недели.</li>
+                                <li class="flex items-center gap-2"><span class="text-red-500 font-bold">✗</span> <b>Минус:</b> Пользователю приходится делать лишний шаг (копировать ключи).</li>
+                            </ul>
+                            <div class="bg-slate-100 p-4 rounded-lg text-sm border border-slate-200">
+                                <b>Популярные бесплатные клиенты для ваших юзеров:</b> v2rayNG (Android), Vfox/Streisand (iOS), AmneziaVPN (PC/Mobile), Outline Client.
+                            </div>
+                        </div>
+                        <div class="bg-indigo-50 p-6 rounded-xl flex items-center justify-center border border-indigo-100 h-full min-h-[250px]">
+                            <div class="text-center">
+                                <div class="text-5xl mb-4">🤖</div>
+                                <div class="font-mono text-xs bg-slate-800 text-green-400 p-3 rounded-lg text-left inline-block">
+                                    User: /buy 1_month<br>
+                                    Bot: Оплатите картой [Link]<br>
+                                    ...Оплата прошла...<br>
+                                    Bot: Ваш ключ:<br>
+                                    vless://uuid@server:port...<br>
+                                    Вставьте его в приложение v2rayNG.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- White-Label Fork -->
+                <div id="app-fork" class="app-content tab-content">
+                    <div class="grid md:grid-cols-2 gap-8 items-center">
+                        <div>
+                            <h3 class="text-2xl font-bold mb-4">Свое приложение на базе Open-Source (Форк)</h3>
+                            <p class="text-slate-600 mb-4">Вы берете исходный код открытого VPN-клиента (например, Outline App или Amnezia), меняете там логотип, цвета на свои корпоративные и "зашиваете" внутрь адрес вашего API, чтобы приложение само получало ключи подписки.</p>
+                            <ul class="space-y-2 mb-6">
+                                <li class="flex items-center gap-2"><span class="text-emerald-500 font-bold">✓</span> <b>Опыт пользователя (UX):</b> Как у крупных брендов. Одна кнопка "Подключить". Никаких ключей.</li>
+                                <li class="flex items-center gap-2"><span class="text-emerald-500 font-bold">✓</span> <b>Стоимость разработки:</b> $3,000 - $7,000 (оплата разработчику за модификацию чужого кода и сборку для App Store/Google Play).</li>
+                                <li class="flex items-center gap-2"><span class="text-amber-500 font-bold">⚠</span> <b>Сложность:</b> Публикация VPN-приложений в AppStore требует наличия юр. лица. Apple отклоняет личные аккаунты разработчиков для VPN.</li>
+                            </ul>
+                        </div>
+                        <div class="bg-indigo-50 p-6 rounded-xl flex flex-col items-center justify-center border border-indigo-100 h-full min-h-[250px]">
+                            <div class="text-4xl mb-4 flex gap-4">
+                                <span>⚙️ Open Code</span> <span>➔</span> <span>🎨 Ваша иконка</span>
+                            </div>
+                            <div class="w-48 bg-white border-4 border-slate-800 rounded-3xl h-64 p-4 flex flex-col items-center justify-center shadow-lg relative">
+                                <div class="w-16 h-16 bg-indigo-600 rounded-2xl mb-4 flex items-center justify-center text-white font-bold">MyVPN</div>
+                                <div class="w-24 h-24 rounded-full border-8 border-indigo-100 flex items-center justify-center text-indigo-600 text-3xl font-bold bg-indigo-50 shadow-inner">⚡</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Custom Development -->
+                <div id="app-custom" class="app-content tab-content">
+                    <div class="grid md:grid-cols-2 gap-8 items-center">
+                        <div>
+                            <h3 class="text-2xl font-bold mb-4">Полностью своя разработка (Custom SDK)</h3>
+                            <p class="text-slate-600 mb-4">Вы пишете красивый интерфейс (UI) на кросс-платформенном фреймворке (Flutter или React Native). А "под капотом" подключаете готовые сетевые ядра (C/Go/Rust библиотеки, такие как Xray-core или Wireguard-go) через мосты (JNI/Platform Channels).</p>
+                            <ul class="space-y-2 mb-6">
+                                <li class="flex items-center gap-2"><span class="text-emerald-500 font-bold">✓</span> <b>Преимущество:</b> Уникальный дизайн, геймификация, встроенные покупки, интеграция любых фичей (Kill Switch, Split Tunneling).</li>
+                                <li class="flex items-center gap-2"><span class="text-red-500 font-bold">✗</span> <b>Стоимость разработки:</b> От $15,000 до $50,000+. Нужна сильная команда мобильных разработчиков со знанием сетей.</li>
+                                <li class="flex items-center gap-2"><span class="text-red-500 font-bold">✗</span> <b>Срок:</b> 3-6 месяцев.</li>
+                            </ul>
+                            <div class="bg-indigo-50 p-4 rounded-lg text-sm border border-indigo-100 font-medium">
+                                <b>Кому подходит:</b> Только если у вас уже есть огромная аудитория и стартовый капитал, и вы строите глобальный бренд уровня NordVPN или ExpressVPN.
+                            </div>
+                        </div>
+                        <div class="bg-indigo-50 p-6 rounded-xl flex items-center justify-center border border-indigo-100 h-full min-h-[250px]">
+                            <div class="text-center w-full max-w-xs">
+                                <div class="bg-white p-3 rounded shadow text-sm font-bold text-slate-800 mb-2 border-l-4 border-blue-500">Flutter UI (Dart)</div>
+                                <div class="text-xl text-slate-400">⬇ Bridge ⬇</div>
+                                <div class="bg-slate-800 p-3 rounded shadow text-sm font-mono text-green-400 mt-2 mb-2">Android VpnService / iOS NetworkExtension</div>
+                                <div class="text-xl text-slate-400">⬇ CGO Bindings ⬇</div>
+                                <div class="bg-indigo-600 p-3 rounded shadow text-sm font-bold text-white mt-2">Xray-Core (Go)</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Backend Selection -->
+    <section id="backend" class="scroll-mt-20">
+        <div class="mb-8 border-l-4 border-indigo-500 pl-4">
+            <h2 class="text-3xl font-bold text-slate-900">Выбор Панели Управления (Backend)</h2>
+            <p class="text-slate-600 mt-2">Чтобы не писать "мозг" системы с нуля, современный рынок использует готовые коммерческие и open-source панели с мощным API. Вы подключаете своего бота/сайт к их API.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Marzban -->
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex flex-col">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-2xl font-bold text-slate-800">Marzban</h3>
+                    <span class="bg-indigo-100 text-indigo-700 text-xs font-bold px-3 py-1 rounded-full">Современный стандарт</span>
+                </div>
+                <p class="text-slate-600 mb-4 flex-grow">Самая популярная панель управления Xray (VLESS, Reality, Shadowsocks) на данный момент. Написана на Python (FastAPI). Поддерживает мульти-ноды (одна панель управляет десятками серверов).</p>
+                <div class="border-t border-slate-100 pt-4 mt-auto">
+                    <ul class="text-sm space-y-1">
+                        <li><span class="text-indigo-500 font-bold">API:</span> Отличное REST API (Swagger).</li>
+                        <li><span class="text-indigo-500 font-bold">Интеграция:</span> Легко пишется Telegram-бот.</li>
+                        <li><span class="text-indigo-500 font-bold">Лимиты:</span> Учет трафика и сроков подписки "из коробки".</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- 3X-UI -->
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex flex-col">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-2xl font-bold text-slate-800">3X-UI</h3>
+                    <span class="bg-slate-100 text-slate-600 text-xs font-bold px-3 py-1 rounded-full">Классика</span>
+                </div>
+                <p class="text-slate-600 mb-4 flex-grow">Форк популярной китайской панели X-UI. Очень надежная, но в основном предназначена для управления одним сервером (без встроенной кластеризации из коробки).</p>
+                <div class="border-t border-slate-100 pt-4 mt-auto">
+                    <ul class="text-sm space-y-1">
+                        <li><span class="text-indigo-500 font-bold">API:</span> Присутствует, но менее современное.</li>
+                        <li><span class="text-indigo-500 font-bold">Интеграция:</span> Есть готовые решения для интеграции с WHMCS.</li>
+                        <li><span class="text-indigo-500 font-bold">Рекомендация:</span> Хорошо для старта с 1-2 серверами.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<footer class="bg-slate-900 text-slate-400 py-12 text-center text-sm border-t border-slate-800">
+    <div class="max-w-4xl mx-auto px-4">
+        <p class="mb-4">VPN-бизнес — это баланс между удобством клиента (UX) и способностью протоколов пробивать блокировки (DPI).</p>
+        <p>&copy; 2024 Интерактивное руководство по архитектуре VPN. Не является юридической консультацией.</p>
+    </div>
+</footer>
+
+<!-- JavaScript Logic -->
+<script>
+    // --- Tab Switching Logic ---
+    function switchTab(group, tabId) {
+        // Update buttons
+        document.querySelectorAll(`.${group}-tab`).forEach(btn => {
+            btn.classList.remove('bg-indigo-50', 'text-indigo-700', 'border-b-2', 'border-indigo-600');
+            btn.classList.add('text-slate-500');
+        });
+        event.target.classList.remove('text-slate-500');
+        event.target.classList.add('bg-indigo-50', 'text-indigo-700', 'border-b-2', 'border-indigo-600');
+
+        // Update content visibility
+        document.querySelectorAll(`.${group}-content`).forEach(content => {
+            content.classList.remove('active');
+        });
+        document.getElementById(`${group}-${tabId}`).classList.add('active');
+    }
+
+    function initEconomicsChart() {
+        // Установка глобальных настроек только после загрузки и внутри функции инициализации
+        if (typeof Chart !== 'undefined') {
+            Chart.defaults.font.family = 'Inter, system-ui, sans-serif';
+            Chart.defaults.color = '#64748b'; // slate-500
+        }
+
+        const ctx = document.getElementById('economicsChart').getContext('2d');
+
+        // X-axis: Number of Users
+        const labels = ['100 Юзеров', '500 Юзеров', '1000 Юзеров', '5000 Юзеров'];
+
+        // Cost calculation:
+        // Assume 1 server ($20) handles 200 users.
+        // Server cost per user is ~$0.10. Let's add API/Billing costs, say total tech cost $0.30 per user.
+        const costData = [30, 150, 300, 1500];
+
+        // Revenue calculation: $5 per month subscription
+        const revenueData = [500, 2500, 5000, 25000];
+
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [
+                    {
+                        label: 'Ежемесячная Выручка ($)',
+                        data: revenueData,
+                        backgroundColor: '#10b981', // emerald-500
+                        borderRadius: 4,
+                        barPercentage: 0.6,
+                        categoryPercentage: 0.8
+                    },
+                    {
+                        label: 'Инфраструктура (Сервера) ($)',
+                        data: costData,
+                        backgroundColor: '#ef4444', // red-500
+                        borderRadius: 4,
+                        barPercentage: 0.6,
+                        categoryPercentage: 0.8
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false, // Critical for tailwind containers
+                interaction: {
+                    mode: 'index',
+                    intersect: false,
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        stacked: false,
+                        grid: { display: true, color: '#f1f5f9' }
+                    },
+                    x: {
+                        grid: { display: false }
+                    }
+                },
+                plugins: {
+                    legend: { position: 'bottom' },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                let label = context.dataset.label || '';
+                                if (label) { label += ': '; }
+                                if (context.parsed.y !== null) {
+                                    label += new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(context.parsed.y);
+                                }
+                                return label;
+                            },
+                            afterBody: function(context) {
+                                // Calculate gross margin for tooltip
+                                const revenue = context[0].parsed.y;
+                                const cost = context[1].parsed.y;
+                                const margin = revenue - cost;
+                                return `\nВаловая прибыль: $${margin.toLocaleString()} / мес`;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    // Smooth Scrolling
+    document.querySelectorAll('nav a').forEach(anchor => {
+        anchor.addEventListener('click', function (e) {
+            e.preventDefault();
+            const targetId = this.getAttribute('href').substring(1);
+            const targetEl = document.getElementById(targetId);
+            if(targetEl) {
+                window.scrollTo({
+                    top: targetEl.offsetTop - 80,
+                    behavior: 'smooth'
+                });
+            }
+        });
+    });
+
+    // Init
+    window.addEventListener('DOMContentLoaded', () => {
+        initEconomicsChart();
+    });
+
+</script>
+</body>
+</html>
